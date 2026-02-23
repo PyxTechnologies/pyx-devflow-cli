@@ -1,0 +1,22 @@
+{
+    "name": "devflow-cli",
+    "version": "1.0.0",
+    "description": "Developer workflow CLI: branch, run dev env, commit, push, create PR/MR",
+    "bin": {
+        "devflow": "dist/index.js"
+    },
+    "type": "commonjs",
+    "scripts": {
+        "build": "tsc",
+        "dev": "ts-node src/index.ts"
+    },
+    "dependencies": {
+        "inquirer": "^9.3.7"
+    },
+    "devDependencies": {
+        "@types/inquirer": "^9.0.9",
+        "@types/node": "^24.3.0",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.9.2"
+    }
+}
