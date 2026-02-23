@@ -1,0 +1,10 @@
+{
+  "baseBranch": "dev",
+  "branchPrefixDefault": "feature",
+  "devCommand": "npm run docker:build && npm run docker:dev",
+  "checks": [],
+  "platform": "github",
+  "openPrInBrowser": true,
+  "defaultDraftPr": false,
+  "autoDeleteBranchAfterMergeHint": true
+}

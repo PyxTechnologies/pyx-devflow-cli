@@ -1,9 +1,9 @@
 {
-    "name": "devflow-cli",
+    "name": "pyx-dev-cli",
     "version": "1.0.0",
     "description": "Developer workflow CLI: branch, run dev env, commit, push, create PR/MR",
     "bin": {
-        "devflow": "dist/index.js"
+        "pyx-dev-cli": "dist/index.js"
     },
     "type": "commonjs",
     "scripts": {

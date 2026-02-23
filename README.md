@@ -29,6 +29,68 @@ A global TypeScript CLI tool to streamline your development workflow:
 
 ---
 
+## Installation
+
+### Global Installation
+
+Install globally using npm:
+
+```bash
+npm install -g devflow-cli
+```
+
+Or using the repository directly:
+
+```bash
+git clone <repository-url>
+cd pyx-devflow-cli
+npm install
+npm run build
+npm link
+```
+
+This makes the `devflow` command available globally.
+
+---
+
+## Usage
+
+Navigate to your Git repository and run:
+
+```bash
+devflow
+```
+
+The CLI will guide you through:
+
+1. **Branch Creation** - Choose branch type and name
+2. **Issue ID** (optional) - Link to your issue tracker
+3. **Dev Environment** - Optionally start your dev server
+4. **Interactive Mode** - Work on your changes with available commands:
+   - `status` - Show git status
+   - `log` - Show recent commits
+   - `diff` - Show changes
+   - `checks` - Run lint/test/typecheck
+   - `pr` / `mr` - Create pull/merge request
+   - `done` - Commit, push, and create PR/MR
+   - `abort` - Cancel and return to previous branch
+5. **Finalization** - Commit, push, and create PR/MR when ready
+
+### Configuration
+
+Create a `.devflow.json` in your repository root:
+
+```json
+{
+  "platform": "github",
+  "targetBranch": "dev",
+  "devCommand": "npm run dev",
+  "checksCommand": "npm run lint && npm test"
+}
+```
+
+---
+
 ## Requirements
 
 Before using DevFlow CLI, make sure you have:

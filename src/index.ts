@@ -134,8 +134,11 @@ function loadConfig(repoRoot: string): Required<DevflowConfig> {
     ];
 
     let userConfig: DevflowConfig = {};
+    let configFound = false;
+    
     for (const p of configPaths) {
         if (fs.existsSync(p)) {
+            configFound = true;
             try {
                 const parsed = JSON.parse(fs.readFileSync(p, "utf8")) as DevflowConfig;
                 userConfig = parsed;
@@ -144,6 +147,20 @@ function loadConfig(repoRoot: string): Required<DevflowConfig> {
             } catch (e) {
                 console.log(yellow(`⚠ Failed to parse ${path.basename(p)}. Using defaults.`));
             }
+        }
+    }
+
+    if (!configFound) {
+        const defaultConfigPath = path.join(repoRoot, ".devflow.json");
+        try {
+            fs.writeFileSync(
+                defaultConfigPath,
+                JSON.stringify(DEFAULT_CONFIG, null, 2) + "\n",
+                "utf8"
+            );
+            console.log(green(`✓ Created default config: .devflow.json`));
+        } catch (e) {
+            console.log(yellow(`⚠ Failed to create .devflow.json. Using defaults in memory.`));
         }
     }
 
