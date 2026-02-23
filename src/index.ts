@@ -348,7 +348,7 @@ function commitChanges(cwd: string, defaultMsg: string): Promise<boolean> {
                 return false;
             }
 
-            const res = runCapture("git", ["commit", "-m", msg], { cwd });
+            const res = runCapture("git", ["commit", "-m", msg], { cwd, shell: false });
             if (!res.ok) {
                 const out = `${res.stdout}\n${res.stderr}`.toLowerCase();
                 if (out.includes("nothing to commit")) {
