@@ -36,7 +36,7 @@ A global TypeScript CLI tool to streamline your development workflow:
 Install globally using npm:
 
 ```bash
-npm install -g devflow-cli
+npm install -g pyx-dev-cli
 ```
 
 Or using the repository directly:
