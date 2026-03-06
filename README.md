@@ -55,6 +55,8 @@ This makes the `devflow` command available globally.
 
 ## Usage
 
+### Start New Workflow
+
 Navigate to your Git repository and run:
 
 ```bash
@@ -75,6 +77,20 @@ The CLI will guide you through:
    - `done` - Commit, push, and create PR/MR
    - `abort` - Cancel and return to previous branch
 5. **Finalization** - Commit, push, and create PR/MR when ready
+
+### Resume on Current Branch
+
+If you closed the terminal or want to continue working on your current branch:
+
+```bash
+devflow --resume
+# or
+devflow --continue
+# or
+devflow -r
+```
+
+This skips branch creation and goes directly to the interactive mode on your current branch.
 
 ### Configuration
 
