@@ -310,9 +310,9 @@ function gitHasChanges(cwd: string): boolean {
 function ensureBranchCreated(cwd: string, branch: string): boolean {
     if (branchExists(cwd, branch)) {
         console.log(yellow(`⚠ Branch already exists: ${branch}`));
-        return runInherit("git", ["checkout", branch], { cwd });
+        return runInherit("git", ["checkout", branch], { cwd, shell: false });
     }
-    return runInherit("git", ["checkout", "-b", branch], { cwd });
+    return runInherit("git", ["checkout", "-b", branch], { cwd, shell: false });
 }
 
 function commitChanges(cwd: string, defaultMsg: string): Promise<boolean> {
@@ -340,7 +340,7 @@ function commitChanges(cwd: string, defaultMsg: string): Promise<boolean> {
         .then((answers) => {
             if (!answers.autoCommit) return true;
 
-            if (!runInherit("git", ["add", "-A"], { cwd })) return false;
+            if (!runInherit("git", ["add", "-A"], { cwd, shell: false })) return false;
 
             const msg = (answers.commitMessage as string).trim();
             if (!msg) {
@@ -382,7 +382,7 @@ function pushBranch(cwd: string, branch: string): Promise<boolean> {
                 console.log(yellow("⚠ No 'origin' remote found. Skipping push."));
                 return true;
             }
-            return runInherit("git", ["push", "-u", "origin", branch], { cwd });
+            return runInherit("git", ["push", "-u", "origin", branch], { cwd, shell: false });
         });
 }
 
@@ -467,10 +467,10 @@ async function createPullRequestOrMR(args: {
         if (body) ghArgs.push("--body", body);
         else ghArgs.push("--fill");
 
-        ok = runInherit("gh", ghArgs, { cwd: args.cwd });
+        ok = runInherit("gh", ghArgs, { cwd: args.cwd, shell: false });
 
         if (ok && args.config.openPrInBrowser) {
-            runInherit("gh", ["pr", "view", "--web"], { cwd: args.cwd });
+            runInherit("gh", ["pr", "view", "--web"], { cwd: args.cwd, shell: false });
         }
     } else {
         // glab (GitLab)
@@ -484,10 +484,10 @@ async function createPullRequestOrMR(args: {
         if (draft) glabArgs.push("--draft");
         if (body) glabArgs.push("--description", body);
 
-        ok = runInherit("glab", glabArgs, { cwd: args.cwd });
+        ok = runInherit("glab", glabArgs, { cwd: args.cwd, shell: false });
 
         if (ok && args.config.openPrInBrowser) {
-            runInherit("glab", ["mr", "view", "--web"], { cwd: args.cwd });
+            runInherit("glab", ["mr", "view", "--web"], { cwd: args.cwd, shell: false });
         }
     }
 
@@ -627,6 +627,21 @@ async function finalizationFlow(params: {
 
 async function main() {
     const cwd = process.cwd();
+    
+    // Parse command-line arguments
+    const args = process.argv.slice(2);
+    const resumeMode = args.includes("--resume") || args.includes("--continue") || args.includes("-r");
+    
+    if (args.includes("--help") || args.includes("-h")) {
+        console.log(cyan("DevFlow CLI"));
+        console.log("\nUsage:");
+        console.log("  devflow                Start new branch workflow");
+        console.log("  devflow --resume       Resume interactive mode on current branch");
+        console.log("  devflow --continue     Alias for --resume");
+        console.log("  devflow -r             Short alias for --resume");
+        console.log("  devflow --help         Show this help");
+        process.exit(0);
+    }
 
     console.log(cyan("DevFlow CLI"));
     console.log(dim(`Working directory: ${cwd}`));
@@ -647,6 +662,56 @@ async function main() {
     const current = getCurrentBranch(repoRoot);
     console.log(green(`✓ Git repo detected: ${repoRoot}`));
     if (current) console.log(dim(`Current branch: ${current}`));
+
+    // Resume mode: skip branch creation, go directly to interactive loop
+    if (resumeMode) {
+        if (!current) {
+            console.error(red("✖ No current branch detected."));
+            process.exit(1);
+        }
+        
+        // Extract branch type and task name from current branch
+        const branchMatch = current.match(/^(feature|fix|chore|refactor|docs|hotfix)\/(.+)$/);
+        if (!branchMatch) {
+            console.log(yellow(`⚠ Current branch '${current}' doesn't match expected format.`));
+            console.log(dim("Expected format: feature/task-name, fix/bug-name, etc."));
+        }
+        
+        const branchType = branchMatch?.[1] || "feature";
+        const taskName = branchMatch?.[2]?.replace(/-/g, " ") || current;
+        
+        console.log(green(`✓ Resuming on branch: ${current}`));
+        
+        const loopResult = await interactiveLoop({
+            cwd: repoRoot,
+            branch: current,
+            taskName,
+            branchType,
+            config,
+        });
+
+        if (loopResult === "abort") {
+            console.log(yellow("Workflow aborted. Branch remains for later work."));
+            process.exit(0);
+        }
+
+        if (loopResult === "pr-created") {
+            console.log(green("✓ PR/MR created. Workflow complete."));
+            process.exit(0);
+        }
+
+        // done
+        await finalizationFlow({
+            cwd: repoRoot,
+            branch: current,
+            taskName,
+            branchType,
+            config,
+        });
+
+        console.log(green("\n🎉 Workflow completed."));
+        return;
+    }
 
     const inputs = await askMainInputs(config);
 
